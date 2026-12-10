@@ -24,7 +24,7 @@ test('bulk shuffle settings apply globally or per section, preserve overrides, a
  await page.getByLabel('Shuffle answer choices',{exact:true}).check();
  const dl=page.waitForEvent('download');
  await page.getByRole('button',{name:'Backup JSON'}).click();
- const saved=JSON.parse(await readFile((await dl).path()!,'utf8')) as Assessment;
+ const saved=JSON.parse(await readFile((await (await dl).path())!,'utf8')) as Assessment;
  expect(saved.sections.every(s=>s.shuffleQuestions)).toBe(true);
  expect(saved.sections.flatMap(s=>s.items).every(q=>q.shufflePosition)).toBe(true);
  expect(saved.sections[0].items[0].variants.map(v=>v.shuffleChoices)).toEqual([true,false,false]);
