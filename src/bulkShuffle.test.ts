@@ -24,7 +24,7 @@ function fixture():MasterTest {
 describe('bulk shuffle editing',()=>{
  it('enables all applicable controls without altering group settings or content',()=>{
   const m=fixture(),before=JSON.stringify(m);
-  const next=applyBulkShuffle(m,'all',{sections:'on',positions:'on',choices:'on'});
+  const next=applyBulkShuffle(m,null,{sections:'on',positions:'on',choices:'on'});
   expect(next.sections.every(s=>s.shuffleQuestions)).toBe(true);
   for(const s of next.sections)for(const item of s.items){
    if(item.kind==='slot')expect(item.shufflePosition).toBe(true);
@@ -60,12 +60,19 @@ describe('bulk shuffle editing',()=>{
    }
   }
  });
+ it('treats a literal section id of all as a section, not the entire assessment',()=>{
+  const m=fixture();
+  m.sections[0].id='all';
+  const next=applyBulkShuffle(m,'all',{sections:'off',positions:'on',choices:'on'});
+  expect(next.sections[0].shuffleQuestions).toBe(false);
+  expect(next.sections[1]).toBe(m.sections[1]);
+ });
  it('leaves unchanged options, non-applicable targets and no-op edits untouched',()=>{
   const m=fixture(),keep={sections:'keep',positions:'keep',choices:'keep'} as const;
-  expect(applyBulkShuffle(m,'all',keep)).toBe(m);
+  expect(applyBulkShuffle(m,null,keep)).toBe(m);
   expect(applyBulkShuffle(m,'missing',{...keep,choices:'off'})).toBe(m);
-  const next=applyBulkShuffle(m,'all',{...keep,choices:'off'});
-  expect(applyBulkShuffle(next,'all',{...keep,choices:'off'})).toBe(next);
+  const next=applyBulkShuffle(m,null,{...keep,choices:'off'});
+  expect(applyBulkShuffle(next,null,{...keep,choices:'off'})).toBe(next);
   expect(next.sections.map(s=>s.shuffleQuestions)).toEqual(m.sections.map(s=>s.shuffleQuestions));
  });
 });
