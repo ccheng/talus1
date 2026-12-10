@@ -11,6 +11,8 @@ import {generateVersions, generationRecord, restoreGenerated} from './generate';
  * This does not replace a standards-compliant JSON Schema validator. */
 type Shape = {
   $ref?: string;
+  const?: unknown;
+  enum?: unknown[];
   $defs?: Record<string, Shape>;
   properties?: Record<string, Shape>;
   required?: string[];
@@ -33,7 +35,14 @@ function shapeFields(node: Shape, root: Shape): unknown {
       [key, shapeFields(node.properties![key], root)])),
   };
   if (node.items) return {items: shapeFields(node.items, root)};
+  // Zod emits unions of literal numbers as anyOf; the published schema
+  // uses an equivalent enum. Normalize both while checking actual values.
   const union = node.oneOf ?? node.anyOf;
+  const literals = node.enum ?? (union?.every(branch => Object.hasOwn(branch, 'const'))
+    ? union.map(branch => branch.const) : undefined);
+  if (literals) return {literals: [...literals].sort((a, b) =>
+    JSON.stringify(a).localeCompare(JSON.stringify(b)))};
+  if (Object.hasOwn(node, 'const')) return {literals: [node.const]};
   if (union) return {union: union.map(branch => shapeFields(branch, root))
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))};
   if (typeof node.additionalProperties === 'object')
