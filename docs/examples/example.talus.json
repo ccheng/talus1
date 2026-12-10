@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "synthetic-interop-demo",
+  "title": "Synthetic Science Interoperability Example",
+  "instructions": "<p>Answer every question.</p>",
+  "sections": [
+    {
+      "id": "s-1",
+      "title": "Part A",
+      "proficiency": "",
+      "instructions": "",
+      "shuffleQuestions": true,
+      "items": [
+        {
+          "kind": "slot",
+          "id": "q-1",
+          "shufflePosition": true,
+          "variants": [
+            {
+              "id": "v-1a",
+              "type": "singleChoice",
+              "stem": "<p>Which substance is ionic?</p>",
+              "choices": [
+                {
+                  "id": "c-1a-1",
+                  "html": "H<sub>2</sub>O"
+                },
+                {
+                  "id": "c-1a-2",
+                  "html": "NaCl"
+                },
+                {
+                  "id": "c-1a-3",
+                  "html": "CH<sub>4</sub>"
+                },
+                {
+                  "id": "c-1a-4",
+                  "html": "CO<sub>2</sub>"
+                }
+              ],
+              "correctChoiceIds": [
+                "c-1a-2"
+              ],
+              "referenceAnswer": "",
+              "points": 1,
+              "shuffleChoices": true
+            },
+            {
+              "id": "v-1b",
+              "type": "singleChoice",
+              "stem": "<p>Which substance is ionic?</p>",
+              "choices": [
+                {
+                  "id": "c-1b-1",
+                  "html": "CO<sub>2</sub>"
+                },
+                {
+                  "id": "c-1b-2",
+                  "html": "KCl"
+                },
+                {
+                  "id": "c-1b-3",
+                  "html": "O<sub>2</sub>"
+                },
+                {
+                  "id": "c-1b-4",
+                  "html": "CH<sub>4</sub>"
+                }
+              ],
+              "correctChoiceIds": [
+                "c-1b-2"
+              ],
+              "referenceAnswer": "",
+              "points": 1,
+              "shuffleChoices": true
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "id": "g-1",
+          "sharedHtml": "<p>A sample has a mass of 12 g and a volume of 4 mL.</p>",
+          "shuffleWithinGroup": false,
+          "rangeLabel": true,
+          "items": [
+            {
+              "kind": "slot",
+              "id": "q-2",
+              "shufflePosition": true,
+              "variants": [
+                {
+                  "id": "v-2a",
+                  "type": "numericalResponse",
+                  "stem": "<p>Calculate the density in g/mL.</p>",
+                  "choices": [],
+                  "correctChoiceIds": [],
+                  "referenceAnswer": "<p>3</p>",
+                  "points": 1,
+                  "shuffleChoices": false
+                }
+              ]
+            },
+            {
+              "kind": "slot",
+              "id": "q-3",
+              "shufflePosition": true,
+              "variants": [
+                {
+                  "id": "v-3a",
+                  "type": "writtenResponse",
+                  "stem": "<p>Explain how density is calculated.</p>",
+                  "choices": [],
+                  "correctChoiceIds": [],
+                  "referenceAnswer": "<p>Divide mass by volume.</p>",
+                  "points": 2,
+                  "shuffleChoices": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-10T10:00:00.000Z",
+  "generationSettings": {
+    "count": 6,
+    "seed": "interop-demo",
+    "numbering": "byType"
+  },
+  "showQuestionMarks": true
+}
