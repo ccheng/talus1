@@ -33,6 +33,10 @@ The group stays together when the section shuffles. Leave **Shuffle questions wi
 
 ![Talus showing Word download buttons above the Water Filter Lab Version B answer key](docs/teacher/talus-versions.jpg)
 
+### Change shuffle settings in bulk
+
+In **1. Author**, use **Bulk shuffle settings** to apply Enable all / Disable all / Unchanged to the entire assessment or current section. The three settings control section shuffling, ungrouped question movement, and answer-choice shuffling (including every MC/select-all alternative in groups). Group membership and each group's internal shuffle switch stay unchanged: disabling section shuffling does not turn off a group's separate internal shuffle. Review dependent questions and ordered choices and make individual exceptions afterward. Applying actual changes clears the previous generated run and Word receipts, so generate again. Identical settings do not invalidate a run. These edits save in the existing JSON fields; no schema migration is needed.
+
 ## Keep a record of the shuffle
 
 Select a version in **Versions & answer keys** and choose **Download receipt (PDF)**. The teacher copy lists the original reviewed section and question, the selected alternative, the version's question number, and how each choice letter moved. The **Key** column shows the correct letters in the generated version.
