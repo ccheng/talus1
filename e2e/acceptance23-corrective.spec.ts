@@ -72,13 +72,20 @@ test('2C3-05: switching between written and short responses preserves rich refer
  const raw=await backup(page);const v=raw.sections[0].items[0].variants[0];
  v.type='writtenResponse';v.referenceAnswer='<p><math><mn>5</mn></math> m/s</p>';
  await page.locator('.header-actions input[type=file]').setInputFiles({name:'written.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(raw))});
- await expect(page.getByText('Imported backup.',{exact:true})).toBeVisible();
+ // The status also contains a Dismiss button; an exact whole-element text match fails.
+ await expect(page.getByRole('status')).toContainText('Imported backup.');
  const type=page.getByRole('combobox',{name:'Type',exact:true});
  await expect(type).toHaveValue('writtenResponse');
  await type.selectOption('shortAnswer');
- expect((await backup(page)).sections[0].items[0].variants[0].referenceAnswer).toContain('<math>');
+ await expect(type).toHaveValue('shortAnswer');
+ const short=(await backup(page)).sections[0].items[0].variants[0];
+ expect(short.type).toBe('shortAnswer');
+ expect(short.referenceAnswer).toBe(v.referenceAnswer);
  await type.selectOption('writtenResponse');
- expect((await backup(page)).sections[0].items[0].variants[0].referenceAnswer).toContain('m/s');
+ await expect(type).toHaveValue('writtenResponse');
+ const written=(await backup(page)).sections[0].items[0].variants[0];
+ expect(written.type).toBe('writtenResponse');
+ expect(written.referenceAnswer).toBe(v.referenceAnswer);
 });
 test('2C3-06: resized standalone images retain explicit dimensions in Markdown',async({page})=>{
  await open(page);
