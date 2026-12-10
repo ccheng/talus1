@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
+import {fixture,generate,importAssessment,type Assessment} from './fixtures';
+
+test('bulk shuffle settings apply globally or per section, preserve overrides, and survive backup/restore',async({page})=>{
+ await page.goto('./');
+ const m=fixture('Synthetic bulk settings assessment');
+ await importAssessment(page,m);
+ await generate(page);
+ await page.getByRole('button',{name:'1. Author'}).click();
+ const panel=page.getByRole('region',{name:'Bulk shuffle settings'});
+ await panel.getByLabel('Shuffle questions within sections').selectOption('on');
+ await panel.getByLabel('Allow ungrouped questions to move').selectOption('on');
+ await panel.getByLabel('Shuffle answer choices for all alternatives').selectOption('on');
+ await panel.getByRole('button',{name:'Apply bulk settings'}).click();
+ await expect(page.getByText('Assessment changed. Generate versions again.')).toBeVisible();
+ await page.getByRole('button',{name:'2. Versions & answer keys'}).click();
+ await expect(page.getByText('No current versions')).toBeVisible();
+ await page.getByRole('button',{name:'1. Author'}).click();
+ await panel.getByLabel('Apply to').selectOption('section');
+ await panel.getByLabel('Shuffle answer choices for all alternatives').selectOption('off');
+ await panel.getByRole('button',{name:'Apply bulk settings'}).click();
+ // A later individual choice override must win.
+ await page.getByLabel('Shuffle answer choices',{exact:true}).check();
+ const dl=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Backup JSON'}).click();
+ const saved=JSON.parse(await readFile((await dl).path()!,'utf8')) as Assessment;
+ expect(saved.sections.every(s=>s.shuffleQuestions)).toBe(true);
+ expect(saved.sections.flatMap(s=>s.items).every(q=>q.shufflePosition)).toBe(true);
+ expect(saved.sections[0].items[0].variants.map(v=>v.shuffleChoices)).toEqual([true,false,false]);
+ expect(saved.sections[0].items[2].variants[0].shuffleChoices).toBe(false);
+ expect(saved.sections[1].items[1].variants[0].shuffleChoices).toBe(true);
+ expect(saved.sections[0].items[1].variants[0].shuffleChoices).toBe(m.sections[0].items[1].variants[0].shuffleChoices);
+ expect(saved.lastGeneration).toBeUndefined();
+ await page.reload();
+ await expect(page.getByLabel('Title',{exact:true})).toHaveValue(m.title);
+ await expect(page.getByLabel('Shuffle answer choices',{exact:true})).toBeChecked();
+ await importAssessment(page,saved);
+ await generate(page);
+ await expect(page.getByRole('option',{name:'Version F'})).toHaveCount(1);
+});
