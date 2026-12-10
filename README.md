@@ -48,6 +48,11 @@ New runs number multiple-choice and select-all questions as **1, 2, 3**, numeric
 - **Backup JSON** saves an editable Talus project. Keep it alongside the source Word file and exported versions. Use **Import JSON** to reopen it in Talus or move it to another browser. Clearing browser data can erase the local working copy.
 - **New test** starts an assessment in Talus. Add a title and instructions, then use **+ Question** to build each section. For multiple choice, enter the choices and mark the correct answer before generating.
 
+
+### Interoperability and programmatic assessment creation
+
+The portable `.talus.json` backup uses schema version 1. External tools can create or validate master assessments using the [file-format specification](docs/TALUS-BACKUP-FORMAT.md), [JSON Schema (Draft 2020-12)](public/schema/talus-backup-v1.schema.json), and [synthetic example](docs/examples/example.talus.json). The published schema validates structure; Talus additionally validates question content, keys and generation integrity. Keep assessment backups private because they include answers.
+
 ## For contributors
 
 [Development handoff](docs/HANDOFF.md) · [Milestone and roadmap notes](docs/MILESTONES.md) · [Quality gate](docs/QUALITY_GATE.md) · [AI import design](docs/MILESTONE_2D.md) · [Development history](docs/DEVELOPMENT_HISTORY.md)
