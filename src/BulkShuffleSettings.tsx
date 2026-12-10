@@ -3,11 +3,11 @@ import {EMPTY_BULK_SHUFFLE,type BulkShuffleSettings as Settings,type BulkToggle}
 
 export function BulkShuffleSettings({section,onApply}:{
  section?:{id:string;title:string};
- onApply:(scope:'all'|string,settings:Settings)=>void;
+ onApply:(scope:string|null,settings:Settings)=>void;
 }){
  const [scope,setScope]=useState<'all'|'section'>('all');
  const [settings,setSettings]=useState<Settings>(EMPTY_BULK_SHUFFLE);
- const actualScope=scope==='section'&&section?section.id:'all';
+ const actualScope=scope==='section'&&section?section.id:null;
  const field=(key:keyof Settings,label:string)=><label>{label}
   <select value={settings[key]} onChange={event=>setSettings(prev=>({...prev,[key]:event.target.value as BulkToggle}))}>
    <option value="keep">Unchanged</option>
