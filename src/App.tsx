@@ -3,6 +3,8 @@ import DOMPurify from 'dompurify';
 import { RichEditor } from './Editor';
 import { ImportWorkspace } from './ImportWorkspace';
 import { GroupAuthoring } from './GroupAuthoring';
+import { BulkShuffleSettings } from './BulkShuffleSettings';
+import { applyBulkShuffle } from './bulkShuffle';
 import { removeQuestion } from './groupAuthoring';
 import { createMaster,createSection,createSlot,slotsOf,isChoiceType,masterSchema,uid,validateMaster,markLabel,responseLineCount,sectionHeading,wordLayout,DEFAULT_WORD_LAYOUT,type WordLayoutSettings,type QuestionNumbering,type MasterTest,type Section,type Slot,type Variant } from './model';
 import { generateVersions,generationRecord,restoreGenerated,type GeneratedVersion } from './generate';
@@ -162,6 +164,12 @@ export default function App(){
    return item.kind==='group'?<div className="group-nav" key={item.id}><div>Shared question group</div>{children.map(questionButton)}</div>:questionButton(item);
   })}<button className="secondary full" onClick={addQuestion}>+ Question</button></aside>
   <main className="editor-area"><section className="panel"><h2>Assessment</h2>{master.importWarnings?.length?<div className="validation" role="alert"><strong>Unresolved source-level import warnings</strong><ul>{master.importWarnings.map((w,i)=><li key={i}>{w}</li>)}</ul><button className="secondary" onClick={()=>update(m=>({...m,importWarnings:[]}))}>I verified these document-level source warnings</button></div>:null}<label>Title<input className="test-title" value={master.title} onChange={e=>update(m=>({...m,title:e.target.value}))}/></label><label>General instructions<RichEditor compact value={master.instructions} onChange={html=>update(m=>({...m,instructions:html}))}/></label></section>
+  <BulkShuffleSettings key={master.id} section={section} onApply={(scope,settings)=>{
+   const latest=masterRef.current;if(!latest)return;
+   const next=applyBulkShuffle(latest,scope,settings);
+   if(next===latest){setNotice('Bulk shuffle settings already match. No changes made.');return;}
+   update(()=>next);
+  }}/>
   {section&&<section className="panel"><div className="panel-heading"><h2>Section settings</h2>{master.sections.length>1&&<button className="danger" onClick={()=>{if(!confirm('Delete section and its questions?'))return;update(m=>({...m,sections:m.sections.filter(s=>s.id!==section.id)}));const other=master.sections.find(s=>s.id!==section.id);setSectionIndex(0);setSelectedId(other?slotsOf(other)[0]?.id??'':'');}}>Delete section</button>}</div><div className="columns"><label>Section name<input value={section.title} onChange={e=>editSection(s=>({...s,title:e.target.value}))}/></label><label>Proficiency level<input value={section.proficiency} placeholder="Knowledge, Proficient, Exemplary…" onChange={e=>editSection(s=>({...s,proficiency:e.target.value}))}/></label></div><label className="check"><input type="checkbox" checked={section.shuffleQuestions} onChange={e=>editSection(s=>({...s,shuffleQuestions:e.target.checked}))}/> Shuffle questions inside this section only</label><label>Section instructions<RichEditor compact value={section.instructions} onChange={html=>editSection(s=>({...s,instructions:html}))}/></label></section>}
   {section&&slot&&<GroupAuthoring key={selectedGroup?.id??slot.id} section={section} slot={slot} group={selectedGroup} onEdit={editSection}/>}
   {slot&&variant?<section className="panel"><div className="panel-heading"><h2>Question {slots.indexOf(slot)+1}</h2><button className="danger" onClick={()=>{if(selectedGroup?.items.length===1&&selectedGroup.sharedHtml.trim()){
