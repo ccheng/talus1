@@ -14,7 +14,7 @@ function setting(current:boolean,action:BulkToggle):boolean {
 
 /** Bulk editing, not a runtime override. Preserve the existing group rules:
  * group members move together, and their internal order has its own switch. */
-export function applyBulkShuffle(master:MasterTest,scope:'all'|string,settings:BulkShuffleSettings):MasterTest {
+export function applyBulkShuffle(master:MasterTest,scope:string|null,settings:BulkShuffleSettings):MasterTest {
  function editSlot(slot:Slot,grouped:boolean):Slot {
   const shufflePosition=grouped?slot.shufflePosition:setting(slot.shufflePosition,settings.positions);
   const variants=slot.variants.map(v=>{
@@ -31,7 +31,7 @@ export function applyBulkShuffle(master:MasterTest,scope:'all'|string,settings:B
   return items.every((s,i)=>s===item.items[i])?item:{...item,items};
  }
  function editSection(section:Section):Section {
-  if(scope!=='all'&&section.id!==scope)return section;
+  if(scope!==null&&section.id!==scope)return section;
   const shuffleQuestions=setting(section.shuffleQuestions,settings.sections);
   const items=section.items.map(editItem);
   return shuffleQuestions===section.shuffleQuestions&&items.every((item,i)=>item===section.items[i])
