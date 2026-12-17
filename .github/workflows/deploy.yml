@@ -49,6 +49,25 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+      # Pin the reviewed UI source. No PR branch can publish automatically.
+      - name: Check out UI preview
+        uses: actions/checkout@v4
+        with:
+          ref: f522a0f06becdb27fa3cd104789ff168902158bf
+          path: preview-src
+          persist-credentials: false
+      - name: Build isolated UI preview
+        working-directory: preview-src
+        run: |
+          set -eu
+          grep -q "'talus-v1'" src/storage.ts
+          grep -q "'talus-draft-v1'" src/storage.ts
+          sed -i "s/'talus-v1'/'talus-preview-v1'/g; s/'talus-draft-v1'/'talus-preview-draft-v1'/g" src/storage.ts
+          sed -i "s/const buildLabel = 'v'/const buildLabel = 'Preview · v'/" vite.config.ts
+          export GITHUB_SHA=$(git rev-parse HEAD)
+          ../node_modules/.bin/vite build --base=/talus1/preview/
+          grep -q '/talus1/preview/assets/' dist/index.html
+          mv dist ../dist/preview
       - name: Upload site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
