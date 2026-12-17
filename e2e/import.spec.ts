@@ -22,7 +22,7 @@ Answer: A, C`;
 
 test.beforeEach(async ({page})=>{
  await page.goto('./');
- await expect(page.getByRole('heading',{name:'Assessment',exact:true})).toBeVisible();
+ await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Import assessment'}).click();
  await expect(page.getByRole('heading',{name:'Import an existing assessment'})).toBeVisible();
 });

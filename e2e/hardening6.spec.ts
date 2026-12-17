@@ -6,6 +6,7 @@ import {fixture,generate,importAssessment} from './fixtures';
 test('6 restores a JSON backup when IndexedDB is denied and local storage is usable',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{get:()=>undefined});});
  await page.goto('./');
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toBeVisible();
  await importAssessment(page,fixture('LocalStorage recovery'));
  await page.reload();

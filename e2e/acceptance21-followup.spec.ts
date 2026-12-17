@@ -66,7 +66,9 @@ async function upload(page:Page,name:string,bytes:Buffer){
 async function accept(page:Page){
  page.on('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Versions',exact:true}).click();
 }
 test('2C1-01 P0: repeat Detect on unchanged D Word preserves all five images, two tables and document title',async({page})=>{
  await upload(page,'D-complex.docx',D);
@@ -88,6 +90,7 @@ test('2C1-02 P1: linked Word image warning persists after acceptance, refresh an
  await expect(page.locator('.import-warnings')).toContainText('could not open external image');
  await accept(page);
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
  const event=page.waitForEvent('download');
  await page.getByRole('button',{name:'Backup JSON'}).click();
@@ -103,6 +106,7 @@ test('2C1-03 P1: corrupt Word PNG yields explicit blocking warning and is never 
  await expect(page.locator('.import-warnings')).toContainText(/could not be decoded|cannot decode|corrupt/i);
  await expect(page.locator('.import-rendered img')).toHaveCount(0);
  await accept(page);
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
 });
@@ -138,6 +142,7 @@ test('2C1-01 follow-up: editing a rich Word source never silently downgrades it 
  await page.getByRole('button',{name:'Detect sections and questions'}).click();
  await expect(page.locator('.import-warnings')).toContainText('Rich-content source media loss');
  await accept(page);
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
 });
@@ -201,5 +206,6 @@ test('Work retest lock: undecodable Word raster warning and placeholder survive 
  await page.reload();
  await page.locator('.header-actions input[type=file]').setInputFiles({name:'L-restored.json',mimeType:'application/json',buffer:bytes});
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
 });

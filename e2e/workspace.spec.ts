@@ -6,21 +6,15 @@ test('outline follows sections and inspector tracks edits without moving the que
   await importAssessment(page,fixture('Workspace'));
   const outline = page.locator('.sidebar');
   await expect(page.locator('.workspace-status')).toContainText('3 sections · 8 questions');
+  await page.getByRole('tab',{name:'Section'}).click();
   await outline.getByRole('button',{name:/Applications/}).click();
   await expect(page.getByLabel('Section name')).toHaveValue('Applications');
   await outline.getByRole('button',{name:/^Question 2 /}).click();
   await expect(page.locator('.editor-area h2').first()).toHaveText('Question 2');
-  const section=page.locator('.rightbar').getByRole('button',{name:'Section',exact:true});
-  await section.click();
-  await expect(page.getByLabel('Section name')).toBeHidden();
-  await section.press('Space');
   await page.getByLabel('Section name').fill('Renamed');
   await expect(outline.getByText('Renamed',{exact:false})).toBeVisible();
   await expect(page.locator('.editor-area h2').first()).toBeInViewport();
-  const versions=page.locator('.rightbar').getByRole('button',{name:'Versions',exact:true});
-  await versions.click();
-  await expect(page.getByLabel('Reproducibility seed')).toBeHidden();
-  await versions.click();
+  await page.getByRole('tab',{name:'Versions'}).click();
   await expect(page.getByLabel('Reproducibility seed')).toBeInViewport();
 });
 
@@ -50,18 +44,27 @@ test('splitters support keys and dragging, then yield to narrow screens',async (
   await expect(left).toBeHidden();
 });
 
-test('Alt-click applies the chosen disclosure action to every inspector section',async({page})=>{
+test('inspector tabs isolate settings, retain edits and scroll, and keep validation available',async({page})=>{
+  await page.setViewportSize({width:1100,height:540});
   await page.goto('./');
-  const headers=page.locator('.rightbar .disclosure');
-  await expect(headers).toHaveText(['Versions','Test','Section','Bulk Shuffle']);
+  const tabs=page.getByRole('tab');
+  await expect(tabs).toHaveText(['Versions','Test','Section','Bulk Shuffle']);
+  const panel=page.getByRole('tabpanel');
+  await panel.evaluate(el=>el.scrollTop=120);
+  const offset=await panel.evaluate(el=>el.scrollTop);
+  expect(offset).toBeGreaterThan(0);
+  await tabs.first().press('ArrowRight');
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(panel).toHaveCount(1);
+  await expect(page.getByLabel('Reproducibility seed')).toBeHidden();
   const title=page.locator('.test-title');
   await title.fill('Keep this draft');
-  await headers.nth(1).click();
-  await expect(title).toBeHidden();
-  await expect(page.getByLabel('Section name')).toBeVisible();
-  await headers.first().click({modifiers:['Alt']});
-  await expect(page.locator('.disclosure[aria-expanded=false]')).toHaveCount(4);
-  await headers.last().click({modifiers:['Alt']});
-  await expect(page.locator('.disclosure[aria-expanded=true]')).toHaveCount(4);
+  await tabs.nth(1).press('End');
+  await expect(panel).toHaveAccessibleName('Bulk Shuffle');
+  await expect(page.getByRole('button',{name:'Generate',exact:true})).toBeInViewport();
+  await expect(page.locator('.rightbar .validation').first()).toBeInViewport();
+  await tabs.last().press('Home');
+  expect(await panel.evaluate(el=>el.scrollTop)).toBe(offset);
+  await tabs.nth(1).click();
   await expect(title).toHaveValue('Keep this draft');
 });

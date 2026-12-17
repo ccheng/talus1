@@ -50,7 +50,7 @@ type Props={
   sections:Section[]; index:number; slot?:Slot; errors:number; saved:string;
   select:(index:number,id:string)=>void; addSection:()=>void; addQuestion:()=>void;
   children:ReactNode; assessment:ReactNode; section:ReactNode; shuffle:ReactNode;
-  generation:ReactNode; question:ReactNode;
+  footer:ReactNode; generation:ReactNode; question:ReactNode;
 };
 
 export function Workspace(p:Props) {
@@ -73,7 +73,13 @@ export function Workspace(p:Props) {
     rows[Math.max(0,Math.min(next,rows.length-1))].focus();
   }
   const editor=useRef<HTMLElement>(null);
-  const [expanded,setExpanded]=useState({generation:true,assessment:true,section:true,shuffle:true});
+  const [active,setActive]=useState(0);
+  const panels=[
+    ['generation','Versions',<>{p.question}{p.generation}</>],
+    ['assessment','Test',p.assessment],
+    ['section','Section',p.section],
+    ['shuffle','Bulk Shuffle',p.shuffle]
+  ] as const;
   const section=p.sections[p.index];
   const total=p.sections.reduce((n,s)=>n+slotsOf(s).length,0);
   useLayoutEffect(()=>{editor.current?.scrollTo(0,0);},[p.slot?.id,section?.id]);
@@ -86,17 +92,6 @@ export function Workspace(p:Props) {
       else if(window.matchMedia('(max-width:959px), (max-height:519px)').matches)
         editor.current?.scrollIntoView({block:'start'});
     });
-  }
-  function disclosure(id:keyof typeof expanded,label:string,content:ReactNode){
-    const open=expanded[id];
-    return <div>
-      <button type="button" className="disclosure" aria-expanded={open} aria-controls={id}
-        title="Option-click or Alt-click to expand or collapse all sections"
-        onClick={event=>setExpanded(event.altKey
-          ? {generation:!open,assessment:!open,section:!open,shuffle:!open}
-          : {...expanded,[id]:!open})}>{label}</button>
-      <div id={id} hidden={!open}>{content}</div>
-    </div>;
   }
   return <div className="workspace">
     <PaneLinks targets={{Outline:'outline',Editor:'editor',Inspector:'inspector'}}/>
@@ -131,10 +126,22 @@ export function Workspace(p:Props) {
     }}>{p.children}</main>
     <Divider right/>
     <aside id="inspector" tabIndex={-1} className="rightbar" aria-label="Inspector">
-      {disclosure('generation','Versions',<>{p.question}{p.generation}</>)}
-      {disclosure('assessment','Test',p.assessment)}
-      {disclosure('section','Section',p.section)}
-      {disclosure('shuffle','Bulk Shuffle',p.shuffle)}
+      <div role="tablist" aria-label="Inspector settings">
+        {panels.map(([id,label],i)=><button key={id} id={'tab-'+id} role="tab"
+          aria-controls={id} aria-selected={active===i} tabIndex={active===i?0:-1}
+          onClick={()=>setActive(i)} onKeyDown={event=>{
+            if(event.altKey||event.ctrlKey||event.metaKey)return;
+            const n=panels.length;
+            const next={Home:0,End:n-1,ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n}[event.key];
+            if(next===undefined)return;
+            event.preventDefault();
+            setActive(next);
+            event.currentTarget.parentElement?.querySelectorAll('button')[next].focus();
+          }}>{label}</button>)}
+      </div>
+      {panels.map(([id,,contents],i)=><div key={id} role="tabpanel" tabIndex={0}
+        id={id} aria-labelledby={'tab-'+id} hidden={active!==i}>{contents}</div>)}
+      <div className="inspector-footer">{p.footer}</div>
     </aside>
     <footer className="workspace-status">
       <span>{p.sections.length} section{p.sections.length===1?'':'s'} · {total} question{total===1?'':'s'}</span>

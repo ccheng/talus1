@@ -111,17 +111,25 @@
   .rightbar .panel, #generation { padding: 8px 10px; background: transparent; border-bottom: 1px solid var(--line) }
   .rightbar .columns, .rightbar .bulk-shuffle { display: block }
   .question-properties { border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 8px }
-  .rightbar .disclosure {
-    display: flex; align-items: center; gap: 6px; width: 100%; padding: 5px 9px;
-    background: var(--chrome); color: var(--ink); font-size: 13px; font-weight: 600;
-    border: 0; border-bottom: 1px solid var(--line); text-align: left;
+  .authoring .workspace > .rightbar {
+    display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+    height: min(85dvh,640px); overflow: hidden;
   }
-  .disclosure::before {
-    content: ""; border-block: 5px solid transparent; border-left: 7px solid #465564;
-    margin-inline: 2px;
+  .rightbar [role=tablist] { display: flex; background: var(--chrome); padding: 4px 3px 0 }
+  .rightbar [role=tab] {
+    flex: 1 0 auto; font-size: 12px; padding: 5px 3px; background: transparent;
+    color: #384960; border: 1px solid transparent; border-bottom-color: var(--line);
   }
-  .disclosure[aria-expanded=true]::before { transform: rotate(90deg) }
-  .app .disclosure:focus-visible { outline-offset: -2px }
+  .rightbar [role=tab][aria-selected=true] {
+    background: #f2f4f6; border-color: var(--line); border-bottom-color: transparent;
+    color: #124d8c; box-shadow: inset 0 2px var(--accent);
+  }
+  .rightbar [role=tabpanel] { overflow: auto; min-width: 0 }
+  .app .rightbar :is([role=tab],[role=tabpanel]):focus-visible { outline-offset: -2px }
+  .inspector-footer { padding: 6px 9px; border-top: 1px solid var(--line); background: var(--chrome) }
+  .inspector-footer .primary { margin: 0 }
+  .inspector-footer .validation { margin: 4px 0 0; padding: 0; border: none }
+  .inspector-footer .validation ul { max-height: 15dvh; overflow: auto; margin: 3px 0 }
   .workspace-status { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 4px 10px; background: var(--chrome); border-top: 1px solid var(--line); color: #344251; font-size: 12px }
   .workspace-status span:last-child { margin-left: auto }
   .divider { display: none }
@@ -138,6 +146,7 @@
     min-width: 0; overflow: auto; grid-area: auto; border: 0;
   }
   .authoring .editor-area { background: white; overflow-wrap: anywhere }
+  .authoring .workspace > .rightbar { height: 100%; overflow: hidden }
   .workspace-status { grid-column: 1/-1 }
   .divider {
     display: block; background: #dfe4e9; border-inline: 1px solid var(--line);

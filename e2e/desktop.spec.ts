@@ -4,6 +4,7 @@ for (const width of [1365, 1024, 390]) {
   test(`authoring controls fit at ${width}px and show keyboard focus`, async ({page}) => {
     await page.setViewportSize({width, height: 800});
     await page.goto('./');
+    await page.getByRole('tab',{name:'Test',exact:true}).click();
     const title = page.locator('.test-title');
     await expect(title).toBeVisible();
     const header = page.locator('.app-header');
