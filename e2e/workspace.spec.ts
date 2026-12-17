@@ -10,11 +10,17 @@ test('outline follows sections and inspector tracks edits without moving the que
   await expect(page.getByLabel('Section name')).toHaveValue('Applications');
   await outline.getByRole('button',{name:/^Question 2 /}).click();
   await expect(page.locator('.editor-area h2').first()).toHaveText('Question 2');
-  await page.getByRole('button',{name:'Section properties'}).click();
+  const section=page.locator('.rightbar').getByRole('button',{name:'Section',exact:true});
+  await section.click();
+  await expect(page.getByLabel('Section name')).toBeHidden();
+  await section.press('Space');
   await page.getByLabel('Section name').fill('Renamed');
   await expect(outline.getByText('Renamed',{exact:false})).toBeVisible();
   await expect(page.locator('.editor-area h2').first()).toBeInViewport();
-  await page.getByRole('button',{name:'Generation settings'}).click();
+  const versions=page.locator('.rightbar').getByRole('button',{name:'Versions',exact:true});
+  await versions.click();
+  await expect(page.getByLabel('Reproducibility seed')).toBeHidden();
+  await versions.click();
   await expect(page.getByLabel('Reproducibility seed')).toBeInViewport();
 });
 
@@ -42,4 +48,20 @@ test('splitters support keys and dragging, then yield to narrow screens',async (
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
   await expect(left).toBeHidden();
+});
+
+test('Alt-click applies the chosen disclosure action to every inspector section',async({page})=>{
+  await page.goto('./');
+  const headers=page.locator('.rightbar .disclosure');
+  await expect(headers).toHaveText(['Versions','Test','Section','Bulk Shuffle']);
+  const title=page.locator('.test-title');
+  await title.fill('Keep this draft');
+  await headers.nth(1).click();
+  await expect(title).toBeHidden();
+  await expect(page.getByLabel('Section name')).toBeVisible();
+  await headers.first().click({modifiers:['Alt']});
+  await expect(page.locator('.disclosure[aria-expanded=false]')).toHaveCount(4);
+  await headers.last().click({modifiers:['Alt']});
+  await expect(page.locator('.disclosure[aria-expanded=true]')).toHaveCount(4);
+  await expect(title).toHaveValue('Keep this draft');
 });
