@@ -48,7 +48,10 @@ function Divider({right=false}: {right?:boolean}) {
 
 type Props={
   sections:Section[]; index:number; slot?:Slot; errors:number; saved:string;
-  select:(index:number,id:string)=>void; addSection:()=>void; addQuestion:()=>void;
+  select:(index:number,id:string)=>void; addSection:()=>void; view:'assessment'|'section'|'group'|'question'; groupId:string;
+  selectGroup:(index:number,id:string)=>void;selectSection:(index:number)=>void;
+  selectAssessment:()=>void;append:(index:number,grouped:boolean)=>void;
+  combine:(first:string,last:string)=>void;
   children:ReactNode; assessment:ReactNode; section:ReactNode; shuffle:ReactNode;
   footer:ReactNode; generation:ReactNode; question:ReactNode;
 };
@@ -61,7 +64,7 @@ export function Workspace(p:Props) {
     const rows=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('.side-item'));
     const index=rows.indexOf(event.target as HTMLButtonElement);
     if(index<0)return;
-    if(event.key==='F2'&&!rows[index].classList.contains('section-row')){
+    if(event.key==='F2'&&rows[index].classList.contains('question-row')){
       event.preventDefault();
       editRequested.current=true;
       rows[index].click();
@@ -76,15 +79,61 @@ export function Workspace(p:Props) {
   const [active,setActive]=useState(0);
   const panels=[
     ['generation','Versions',<>{p.question}{p.generation}</>],
-    ['assessment','Test',p.assessment],
-    ['section','Section',p.section],
     ['shuffle','Bulk Shuffle',p.shuffle]
   ] as const;
   const section=p.sections[p.index];
   const total=p.sections.reduce((n,s)=>n+slotsOf(s).length,0);
-  useLayoutEffect(()=>{editor.current?.scrollTo(0,0);},[p.slot?.id,section?.id]);
-  function selectQuestion(id:string){
-    p.select(p.index,id);
+  const [closed,setClosed]=useState<Set<string>>(()=>new Set(p.sections.filter((_,i)=>i!==p.index).map(s=>s.id)));
+  const [end,setEnd]=useState('');
+  const [menu,setMenu]=useState<{x:number;y:number}|null>(null);
+  const anchor=p.view==='question'?p.slot?.id:undefined;
+  const start=section?.items.findIndex(q=>q.id===anchor)??-1;
+  const stop=section?.items.findIndex(q=>q.id===end)??-1;
+  const range=start>=0&&stop>=0&&start!==stop?
+    section.items.slice(Math.min(start,stop),Math.max(start,stop)+1):[];
+  const canGroup=range.length>1&&range.every(q=>q.kind==='slot');
+  // The picker and Shift-click both stop at existing group boundaries.
+  const candidates:Slot[]=[];
+  if(start>=0){
+    for(const item of section.items.slice(start+1)){
+      if(item.kind!=='slot')break;
+      candidates.push(item);
+    }
+  }
+  const anchorNumber=section?slotsOf(section).findIndex(q=>q.id===anchor)+1:0;
+  const selected=(id:string)=>anchor===id||(canGroup&&range.some(q=>q.id===id));
+  function groupRange(){
+    if(canGroup)p.combine(range[0].id,range[range.length-1].id);
+    setMenu(null);setEnd('');
+  }
+  function toggle(id:string,label:string){
+    return <button className="twisty" aria-label={'Toggle '+label} aria-expanded={!closed.has(id)}
+      onClick={()=>setClosed(old=>{
+        const next=new Set(old);
+        if(!next.delete(id))next.add(id);
+        return next;
+      })}>{closed.has(id)?'▸':'▾'}</button>;
+  }
+  useLayoutEffect(()=>{
+    setEnd('');setMenu(null);
+    editor.current?.scrollTo(0,0);
+    setClosed(old=>{
+      const next=new Set(old);
+      if(section)next.delete(section.id);
+      if(p.view==='group')next.delete(p.groupId);
+      if(anchor)for(const item of section.items)
+        if(item.kind==='group'&&item.items.some(q=>q.id===anchor))next.delete(item.id);
+      return next;
+    });
+  },[p.view,anchor,section?.id,p.groupId]);
+  function selectQuestion(index:number,id:string,shift:boolean){
+    if(shift&&index===p.index&&start>=0){
+      const at=section.items.findIndex(q=>q.id===id);
+      if(at>=0&&section.items.slice(Math.min(start,at),Math.max(start,at)+1).every(q=>q.kind==='slot')){
+        setEnd(id);return;
+      }
+    }
+    setEnd('');setMenu(null);p.select(index,id);
     const focus=editRequested.current;
     editRequested.current=false;
     requestAnimationFrame(()=>{
@@ -96,25 +145,62 @@ export function Workspace(p:Props) {
   return <div className="workspace">
     <PaneLinks targets={{Outline:'outline',Editor:'editor',Inspector:'inspector'}}/>
     <aside ref={outline} id="outline" tabIndex={-1} onKeyDown={navigate} className="sidebar" aria-label="Assessment outline">
-      <div className="side-title">Assessment<button title="Add section" aria-label="Add section" onClick={p.addSection}>+</button></div>
+      <div className="tree-line">
+        <button className={'side-item root-row '+(p.view==='assessment'?'selected':'')}
+          aria-current={p.view==='assessment'||undefined} onClick={p.selectAssessment}>Assessment</button>
+        <button className="secondary" title="Add section" aria-label="Add section" onClick={p.addSection}>+</button>
+      </div>
       {p.sections.map((s,i)=>{
-        const active=i===p.index, slots=slotsOf(s);
-        const row=(q:Slot)=><button key={q.id} className={'side-item '+(p.slot?.id===q.id?'selected':'')}
-          aria-current={p.slot?.id===q.id?'true':undefined}
-          title="F2 to edit · Escape from prompt to return" aria-keyshortcuts="F2" onClick={()=>selectQuestion(q.id)}>Question {slots.indexOf(q)+1} <small>{q.variants.length} alt.</small></button>;
-        return <div key={s.id}>
-          <button className={'side-item section-row '+(active?'selected':'')} aria-expanded={active}
-            onClick={()=>p.select(i,slots[0]?.id??'')}>
-            <span aria-hidden="true">{active?'▾':'▸'}</span><span>{s.title||'Untitled section'}</span><small>{slots.length}</small>
-          </button>
-          {active&&<div className="question-rows">
-            {s.items.map(item=>item.kind==='group'?<div className="group-nav" key={item.id}>
-              <div>Shared question group</div>{item.items.map(row)}</div>:row(item))}
-            <button className="secondary full" title="Add question" onClick={p.addQuestion}>+ Question</button>
+        const current=i===p.index,slots=slotsOf(s);
+        const sectionSelected=current&&p.view==='section';
+        let groupNumber=0;
+        const row=(q:Slot)=><button key={q.id}
+          className={'side-item question-row '+(current&&selected(q.id)?'selected':'')}
+          aria-current={current&&anchor===q.id||undefined}
+          aria-pressed={current&&selected(q.id)}
+          title="Shift-click to select a range · F2 to edit" aria-keyshortcuts="F2"
+          onContextMenu={e=>{
+            if(current&&canGroup&&selected(q.id)){
+              e.preventDefault();setMenu({x:Math.min(e.clientX,window.innerWidth-160),y:Math.min(e.clientY,window.innerHeight-52)});
+            }
+          }}
+          onClick={e=>selectQuestion(i,q.id,e.shiftKey)}>Question {slots.indexOf(q)+1} <small>{q.variants.length} alt.</small></button>;
+        return <div key={s.id} role="group" aria-label={s.title||'Untitled section'}>
+          <div className="tree-line">
+            {toggle(s.id,'section '+(i+1))}
+            <button className={'side-item section-row '+(sectionSelected?'selected':'')}
+              aria-current={sectionSelected||undefined} onClick={()=>p.selectSection(i)}>
+              <span>{s.title||'Untitled section'}</span><small>{slots.length}</small>
+            </button>
+          </div>
+          {!closed.has(s.id)&&<div className="question-rows">
+            {s.items.map(item=>{
+              if(item.kind==='slot')return row(item);
+              const label='Group '+(++groupNumber);
+              const chosen=current&&p.view==='group'&&item.id===p.groupId;
+              return <div className="group-nav" key={item.id}>
+                <div className="tree-line">{toggle(item.id,label)}
+                  <button className={'side-item group-row '+(chosen?'selected':'')}
+                    aria-current={chosen||undefined} onClick={()=>p.selectGroup(i,item.id)}>
+                    {label}<small>{item.items.length}</small>
+                  </button>
+                </div>
+                {!closed.has(item.id)&&item.items.map(row)}
+              </div>;
+            })}
+            <div className="tree-actions">
+              <button className="secondary" title="Add question" onClick={()=>p.append(i,false)}>+ Question</button>
+              <button className="secondary" onClick={()=>p.append(i,true)}>+ Group</button>
+            </div>
           </div>}
         </div>;
       })}
       <button className="secondary full add-section" onClick={p.addSection}>+ Section</button>
+      {menu&&canGroup&&<div className="context-menu" style={{left:menu.x,top:menu.y}} role="menu">
+        <button autoFocus role="menuitem" onBlur={()=>setMenu(null)}
+          onKeyDown={e=>{if(e.key==='Escape')setMenu(null);}}
+          onClick={groupRange}>Group questions</button>
+      </div>}
     </aside>
     <Divider/>
     <main id="editor" tabIndex={-1} className="editor-area" ref={editor} onKeyDown={event=>{
@@ -123,7 +209,24 @@ export function Workspace(p:Props) {
         event.preventDefault();
         outline.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus();
       }
-    }}>{p.children}</main>
+    }}>
+      {p.view==='assessment'?p.assessment:p.view==='section'?p.section:<>
+        {candidates.length>0&&
+          <div className="range-tool">
+            <label>Group through question
+              <select value={canGroup?end:''} onChange={e=>setEnd(e.target.value)}>
+                <option value="">Choose last question…</option>
+                {canGroup&&stop<start&&<option value={end}>Question {slotsOf(section).findIndex(q=>q.id===end)+1}</option>}
+                {candidates.map((item,i)=><option key={item.id} value={item.id}>Question {anchorNumber+i+1}</option>)}
+              </select>
+            </label>
+            <button className="secondary" disabled={!canGroup} onClick={groupRange}>Group questions</button>
+          </div>}
+        {canGroup&&!candidates.length&&<div className="range-tool">
+          <button className="secondary" onClick={groupRange}>Group questions</button></div>}
+        {p.children}
+      </>}
+    </main>
     <Divider right/>
     <aside id="inspector" tabIndex={-1} className="rightbar" aria-label="Inspector">
       <div role="tablist" aria-label="Inspector settings">

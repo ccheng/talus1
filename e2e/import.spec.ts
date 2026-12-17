@@ -22,7 +22,7 @@ Answer: A, C`;
 
 test.beforeEach(async ({page})=>{
  await page.goto('./');
- await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Assessment',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Import assessment'}).click();
  await expect(page.getByRole('heading',{name:'Import an existing assessment'})).toBeVisible();
 });
@@ -38,9 +38,10 @@ test('paste → parse → edit review → accept → generate → save and refre
  await expect(page.getByLabel('Question 1 prompt in section 1')).toHaveValue(/Which formula is water/);
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Science 10 Imported and Reviewed');
  await expect(page.getByText('Reviewed assessment imported. Ready to generate versions.')).toBeVisible();
- await expect(page.locator('.sidebar .side-item')).toHaveCount(4);
+ await expect(page.locator('.sidebar .side-item:not(.root-row)')).toHaveCount(4);
  await expect(page.getByText('Validation: Ready')).toBeVisible();
  await page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true}).click();
  await expect(page.getByRole('option',{name:'Version C'})).toHaveCount(1);
@@ -52,6 +53,7 @@ test('paste → parse → edit review → accept → generate → save and refre
  await page.getByRole('button',{name:'2. Versions & answer keys'}).click();
  await expect(page.locator('.print-question')).toHaveCount(4);
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Science 10 Imported and Reviewed');
 });
 
@@ -86,6 +88,7 @@ test('review allows splitting, merging, moving questions and appending sections'
  await page.getByLabel('Import mode').selectOption('append');
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Untitled assessment');
 });
 

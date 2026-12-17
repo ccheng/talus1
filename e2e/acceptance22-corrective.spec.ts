@@ -51,7 +51,7 @@ test('2C2-03 P0: incomplete OMML fraction blocks generation, neighboring fractio
  await page.reload();
  await page.locator('.header-actions input[type=file]').setInputFiles({name:'F-restored.json',mimeType:'application/json',buffer:backup});
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
 });
 
@@ -61,7 +61,7 @@ test('2C2-03 P0 follow-up: acknowledging document warning cannot release unresol
  await accept(page);
  const generate=page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true});
  await expect(generate).toBeDisabled();
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await page.getByRole('button',{name:'I verified these document-level source warnings'}).click();
  await expect(generate).toBeDisabled();
  await expect(page.getByText(/unresolved Word equation placeholder/i)).toBeVisible();
@@ -77,7 +77,7 @@ test('2C2-03 P0 follow-up: acknowledging document warning cannot release unresol
 
 test('2C2-03 P0 follow-up: importing warning-free JSON cannot bypass unrepaired placeholders in prompt, choices or keys',async({page})=>{
  await upload(page,'F-malformed.docx',F);await accept(page);
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await page.getByRole('button',{name:'I verified these document-level source warnings'}).click();
  const ev=page.waitForEvent('download');
  await page.getByRole('button',{name:'Backup JSON'}).click();

@@ -33,7 +33,8 @@ test('3C groups imported children, preserves rich context through save and all e
  await expect(page.getByRole('textbox',{name:'Shared group material',exact:true}).getByRole('img',{name:'Shared plot',exact:true})).toHaveAttribute('src','data:image/png;base64,'+png);
  await page.getByRole('button',{name:'Include next question'}).click();
  await chooseQuestion(page,3).click();
- await page.getByRole('button',{name:'Move this question out of group'}).click();
+ await page.getByRole('button',{name:'Edit group',exact:true}).click();
+ await page.getByRole('button',{name:'Move question 3 out of group'}).click();
  await chooseQuestion(page,2).click();
  await page.getByRole('button',{name:'Copy alternative'}).click();
  const stem=page.getByRole('textbox',{name:'Question stem',exact:true});
@@ -46,10 +47,12 @@ test('3C groups imported children, preserves rich context through save and all e
  expect(group.items[1].variants).toHaveLength(2);
  expect(group.sharedHtml).toContain(png);
  await page.reload();
+ await page.getByRole('button',{name:'Edit group',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Question group 1–2'})).toBeVisible();
  await expect(shuffle).not.toBeChecked();
  await page.locator('.header-actions input[type=file]').setInputFiles({name:'grouped.talus.json',mimeType:'application/json',buffer:backup});
  await expect(page.getByText('Imported backup.')).toBeVisible();
+ await page.getByRole('button',{name:'Edit group',exact:true}).click();
  await expect(page.getByLabel('Shared group material HTML source')).toHaveValue(shared);
  await generate(page,6,'3c-group-regression');
  const preview=page.locator('.print-page');
@@ -93,6 +96,7 @@ test('3C groups imported children, preserves rich context through save and all e
  expect(restoredWord['generation-manifest.json']).toEqual(word['generation-manifest.json']);
  await page.getByRole('button',{name:'1. Author'}).click();
  await chooseQuestion(page,2).click();
+ await page.getByRole('button',{name:'Edit group',exact:true}).click();
  const ungroup=page.getByRole('button',{name:'Ungroup questions'});
  await expect(ungroup).toBeDisabled();
  await page.getByLabel('Keep shared material in').selectOption({label:'Question 2 (all alternatives)'});

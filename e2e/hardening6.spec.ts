@@ -6,10 +6,11 @@ import {fixture,generate,importAssessment} from './fixtures';
 test('6 restores a JSON backup when IndexedDB is denied and local storage is usable',async({page})=>{
  await page.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{get:()=>undefined});});
  await page.goto('./');
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toBeVisible();
  await importAssessment(page,fixture('LocalStorage recovery'));
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('LocalStorage recovery');
 });
 
@@ -28,6 +29,7 @@ test('6 retains an older selected backup when only IndexedDB is available',async
  await importAssessment(page,older);
  await expect(page.locator('.save-state')).toHaveText('Saved locally');
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Old selected record');
 });
 
@@ -61,6 +63,7 @@ test('6 malformed replacement upload cannot revive the prior source through Dete
  await expect(page.getByText('Loaded: broken.docx')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Accept reviewed import'})).toHaveCount(0);
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Keep active assessment');
 });
 

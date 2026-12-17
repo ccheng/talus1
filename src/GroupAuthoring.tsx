@@ -1,36 +1,25 @@
+import DOMPurify from 'dompurify';
 import {useState} from 'react';
 import {RichEditor} from './Editor';
-import {groupQuestions,moveAdjacentIntoGroup,moveGroupChildOut,ungroupQuestions,updateGroup} from './groupAuthoring';
-import {slotsOf,type Group,type Section,type Slot} from './model';
+import {moveAdjacentIntoGroup,moveGroupChildOut,ungroupQuestions,updateGroup} from './groupAuthoring';
+import {slotsOf,type Group,type Section,createSlot} from './model';
 
-export function GroupAuthoring({section,slot,group,onEdit}:{
- section:Section;slot:Slot;group?:Group;onEdit:(fn:(section:Section)=>Section)=>void;
+export function GroupAuthoring({section,group,onEdit,open,onUngroup}:{
+ section:Section;group:Group;onEdit:(fn:(section:Section)=>Section)=>void;
+ open:(id:string)=>void;onUngroup:(dest:string)=>void;
 }){
- const [endId,setEndId]=useState('');
  const [destination,setDestination]=useState('');
  const [sharedSourceOpen,setSharedSourceOpen]=useState(false);
  const slots=slotsOf(section),number=(id:string)=>slots.findIndex(q=>q.id===id)+1;
- if(!group){
-  const at=section.items.findIndex(item=>item.id===slot.id);
-  const following:Slot[]=[];
-  for(const item of section.items.slice(at+1)){
-   if(item.kind==='group')break;
-   following.push(item);
-  }
-  if(!following.length)return null;
-  return <section className="panel group-authoring">
-   <h2>Group consecutive questions</h2>
-   <label>Group through question<select value={endId} onChange={event=>setEndId(event.target.value)}>
-    <option value="">Select the last question</option>
-    {following.map(q=><option key={q.id} value={q.id}>Question {number(q.id)}</option>)}
-   </select></label>
-   <button className="secondary" disabled={!following.some(q=>q.id===endId)} onClick={()=>onEdit(s=>groupQuestions(s,slot.id,endId))}>
-    Group questions
-   </button>
-  </section>;
- }
  const index=section.items.findIndex(item=>item.id===group.id);
- const children=group.items,child=children.findIndex(item=>item.id===slot.id);
+ const children=group.items;
+ function move(from:number,to:number){
+   onEdit(s=>updateGroup(s,group.id,g=>{
+     const items=[...g.items];
+     items.splice(to,0,items.splice(from,1)[0]);
+     return {...g,items};
+   }));
+ }
  const range=children.map(item=>number(item.id));
  const hasShared=!!group.sharedHtml.trim();
  const validDestination=destination==='section'||children.some(item=>item.id===destination);
@@ -41,16 +30,29 @@ export function GroupAuthoring({section,slot,group,onEdit}:{
   <RichEditor allowHtmlSource={sharedSourceOpen} value={group.sharedHtml} placeholder="Shared group material" onChange={sharedHtml=>onEdit(s=>updateGroup(s,group.id,item=>({...item,sharedHtml})))}/>
   <label className="check"><input type="checkbox" checked={group.shuffleWithinGroup}
    onChange={event=>onEdit(s=>updateGroup(s,group.id,item=>({...item,shuffleWithinGroup:event.target.checked})))}/> Shuffle questions within this group</label>
+  <div className="panel-heading"><h3>Members</h3>
+    <button className="secondary" onClick={()=>{
+      const child=createSlot();
+      onEdit(s=>updateGroup(s,group.id,g=>({...g,items:[...g.items,child]})));
+    }}>Add member</button>
+  </div>
+  {children.map((q,i)=><div className="member" key={q.id}>
+    <button className="secondary" onClick={()=>open(q.id)}>Question {number(q.id)}</button>
+    <span className="member-preview">{DOMPurify.sanitize(q.variants[0]?.stem??'',{RETURN_DOM_FRAGMENT:true})?.textContent?.trim()||'Untitled question'}</span>
+    <button className="secondary" disabled={!i} aria-label={'Move question '+number(q.id)+' up'} onClick={()=>move(i,i-1)}>↑</button>
+    <button className="secondary" disabled={i===children.length-1} aria-label={'Move question '+number(q.id)+' down'} onClick={()=>move(i,i+1)}>↓</button>
+    {children.length>1&&(i===0||i===children.length-1)&&<button className="secondary"
+     aria-label={'Move question '+number(q.id)+' out of group'} onClick={()=>onEdit(s=>moveGroupChildOut(s,group.id,q.id))}>Move out</button>}
+  </div>)}
   <div className="group-actions">
    {section.items[index-1]?.kind==='slot'&&<button className="secondary" onClick={()=>onEdit(s=>moveAdjacentIntoGroup(s,group.id,'before'))}>Include previous question</button>}
    {section.items[index+1]?.kind==='slot'&&<button className="secondary" onClick={()=>onEdit(s=>moveAdjacentIntoGroup(s,group.id,'after'))}>Include next question</button>}
-   {children.length>1&&(child===0||child===children.length-1)&&<button className="secondary" onClick={()=>onEdit(s=>moveGroupChildOut(s,group.id,slot.id))}>Move this question out of group</button>}
   </div>
   {hasShared&&<label>Keep shared material in<select value={destination} onChange={event=>setDestination(event.target.value)}>
    <option value="">Select where to keep the shared material</option>
    <option value="section">Section instructions</option>
    {children.map(item=><option key={item.id} value={item.id}>Question {number(item.id)} (all alternatives)</option>)}
   </select></label>}
-  <button className="secondary" disabled={hasShared&&!validDestination} onClick={()=>onEdit(s=>ungroupQuestions(s,group.id,destination||undefined))}>Ungroup questions</button>
+  <button className="secondary" disabled={hasShared&&!validDestination} onClick={()=>{onEdit(s=>ungroupQuestions(s,group.id,destination||undefined));onUngroup(destination);}}>Ungroup questions</button>
  </section>;
 }
