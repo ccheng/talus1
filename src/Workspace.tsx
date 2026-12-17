@@ -93,14 +93,15 @@ export function Workspace(p:Props) {
     section.items.slice(Math.min(start,stop),Math.max(start,stop)+1):[];
   const canGroup=range.length>1&&range.every(q=>q.kind==='slot');
   // The picker and Shift-click both stop at existing group boundaries.
-  const candidates:Slot[]=[];
+  const candidates:{id:string;number:number}[]=[];
   if(start>=0){
-    for(const item of section.items.slice(start+1)){
-      if(item.kind!=='slot')break;
-      candidates.push(item);
+    const number=slotsOf(section).findIndex(q=>q.id===anchor)+1;
+    let first=start;
+    while(section.items[first-1]?.kind==='slot')first--;
+    for(let i=first;section.items[i]?.kind==='slot';i++){
+      if(i!==start)candidates.push({id:section.items[i].id,number:number+i-start});
     }
   }
-  const anchorNumber=section?slotsOf(section).findIndex(q=>q.id===anchor)+1:0;
   const selected=(id:string)=>anchor===id||(canGroup&&range.some(q=>q.id===id));
   function groupRange(){
     if(canGroup)p.combine(range[0].id,range[range.length-1].id);
@@ -216,14 +217,11 @@ export function Workspace(p:Props) {
             <label>Group through question
               <select value={canGroup?end:''} onChange={e=>setEnd(e.target.value)}>
                 <option value="">Choose last question…</option>
-                {canGroup&&stop<start&&<option value={end}>Question {slotsOf(section).findIndex(q=>q.id===end)+1}</option>}
-                {candidates.map((item,i)=><option key={item.id} value={item.id}>Question {anchorNumber+i+1}</option>)}
+                {candidates.map(item=><option key={item.id} value={item.id}>Question {item.number}</option>)}
               </select>
             </label>
             <button className="secondary" disabled={!canGroup} onClick={groupRange}>Group questions</button>
           </div>}
-        {canGroup&&!candidates.length&&<div className="range-tool">
-          <button className="secondary" onClick={groupRange}>Group questions</button></div>}
         {p.children}
       </>}
     </main>

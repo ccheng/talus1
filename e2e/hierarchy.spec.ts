@@ -52,3 +52,18 @@ test('C: reverse Shift selection and group boundary',async({page})=>{
  await rows.nth(2).click({modifiers:['Shift']});
  await expect(page.locator('.question-row.selected')).toHaveCount(1);
 });
+
+test('C: narrow-screen picker groups backwards and stops at existing groups',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('./');
+ await importAssessment(page,fixture());
+ const rows=page.locator('.question-row');
+ await rows.nth(1).click();
+ const picker=page.getByLabel('Group through question');
+ await expect(picker.locator('option')).toHaveText(['Choose last question…','Question 1','Question 3']);
+ await picker.selectOption({label:'Question 1'});
+ await page.getByRole('button',{name:'Group questions',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Question group 1–2'})).toBeVisible();
+ await rows.nth(2).click();
+ await expect(picker).toHaveCount(0);
+});
