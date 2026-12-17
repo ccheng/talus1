@@ -96,3 +96,46 @@
     .app input:not([type=checkbox]):not([type=radio]), .app select, .app textarea { font-size: 16px }
   }
 }
+
+/* Author workspace. Preserve natural document scrolling below desktop size. */
+@media screen {
+  .authoring .workspace { min-height: 0; background: white; display: block }
+  .authoring .sidebar { display: block; background: #e8edf3 }
+  .sidebar .section-row { width: 100%; font-weight: 600 }
+  .sidebar .section-row span:nth-child(2) { flex: 1 }
+  .sidebar .section-row.selected { background: #d0deee; color: #173d68 }
+  .question-rows { margin: 3px 0 7px 12px; padding-left: 4px; border-left: 1px solid #bac8d8 }
+  .question-rows button.side-item { width: 100% }
+  .question-rows .secondary, .add-section { margin-top: 5px }
+  .authoring .rightbar { padding: 0; background: #f2f4f6 }
+  .rightbar .panel, #generation { padding: 8px 10px; background: transparent; border-bottom: 1px solid var(--line) }
+  .rightbar .columns, .rightbar .bulk-shuffle { display: block }
+  .question-properties { border-bottom: 1px solid var(--line); padding-bottom: 5px; margin-bottom: 8px }
+  .inspector-tools { display: flex; background: var(--chrome); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2 }
+  .inspector-tools button { flex: 1; padding: 5px 2px; font-size: 12px; border: 0; border-right: 1px solid var(--line); color: #21496f; background: transparent }
+  .inspector-tools button:hover, .inspector-tools button:focus { background: #d5e6fb }
+  .rightbar > div { scroll-margin-top: 38px }
+  .rightbar > div:focus-visible { outline-offset: -2px }
+  .workspace-status { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 4px 10px; background: var(--chrome); border-top: 1px solid var(--line); color: #344251; font-size: 12px }
+  .workspace-status span:last-child { margin-left: auto }
+  .divider { display: none }
+}
+@media screen and (min-width: 960px) and (min-height: 520px) {
+  .app.authoring { height: 100dvh; min-height: 0; display: flex; flex-direction: column }
+  .authoring .notice { max-height: 20vh; overflow: auto; flex-shrink: 0; overflow-wrap: anywhere }
+  .authoring .workspace {
+    display: grid; flex: 1; width: 100%;
+    grid-template-columns: min(var(--outline),24%) 6px minmax(0,1fr) 6px min(var(--inspector),32%);
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+  .authoring .workspace > :is(.sidebar,.editor-area,.rightbar) {
+    min-width: 0; overflow: auto; grid-area: auto; border: 0;
+  }
+  .authoring .editor-area { background: white; overflow-wrap: anywhere }
+  .workspace-status { grid-column: 1/-1 }
+  .divider {
+    display: block; background: #dfe4e9; border-inline: 1px solid var(--line);
+    cursor: col-resize; touch-action: none; user-select: none;
+  }
+  .divider:is(:hover,:focus-visible,:active) { background: var(--accent) }
+}
