@@ -8,6 +8,7 @@ test('bulk shuffle settings apply globally or per section, preserve overrides, a
  await importAssessment(page,m);
  await generate(page);
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('tab',{name:'Bulk Shuffle',exact:true}).click();
  const panel=page.getByRole('region',{name:'Bulk shuffle settings'});
  await panel.getByLabel('Shuffle questions within sections').selectOption('on');
  await panel.getByLabel('Allow ungrouped questions to move').selectOption('on');
@@ -17,10 +18,12 @@ test('bulk shuffle settings apply globally or per section, preserve overrides, a
  await page.getByRole('button',{name:'2. Versions & answer keys'}).click();
  await expect(page.getByText('No current versions')).toBeVisible();
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('tab',{name:'Bulk Shuffle',exact:true}).click();
  await panel.getByLabel('Apply to').selectOption('section');
  await panel.getByLabel('Shuffle answer choices for all alternatives').selectOption('off');
  await panel.getByRole('button',{name:'Apply bulk settings'}).click();
  // A later individual choice override must win.
+ await page.getByRole('tab',{name:'Versions',exact:true}).click();
  await page.getByLabel('Shuffle answer choices',{exact:true}).check();
  const dl=page.waitForEvent('download');
  await page.getByRole('button',{name:'Backup JSON'}).click();

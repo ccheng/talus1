@@ -110,6 +110,7 @@ test('2C.1 unsupported external picture is explicitly flagged and blocks generat
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
 });
 

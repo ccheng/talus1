@@ -4,7 +4,7 @@ import {zipSync,strToU8} from 'fflate';
 
 async function openImport(page:Page){
  await page.goto('./');
- await expect(page.getByRole('heading',{name:'Assessment',exact:true})).toBeVisible();
+ await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Import assessment'}).click();
 }
 async function parsePlain(page:Page,source:string){
@@ -15,7 +15,9 @@ async function parsePlain(page:Page,source:string){
 async function accept(page:Page){
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'Versions',exact:true}).click();
 }
 async function backup(page:Page){
  const event=page.waitForEvent('download');

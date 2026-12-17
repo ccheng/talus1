@@ -3,9 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync,strFromU8 } from 'fflate';
 import { fixture,generate,importAssessment,type Assessment } from './fixtures';
 
-test.beforeEach(async ({page})=>{await page.goto('./');await expect(page.getByRole('heading',{name:'Assessment',exact:true})).toBeVisible();});
+test.beforeEach(async ({page})=>{await page.goto('./');await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();});
 
 test('T2 — title edit survives immediate browser refresh without waiting for IndexedDB',async ({page})=>{
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await page.getByLabel('Title',{exact:true}).fill('QA immediate-refresh sentinel');
  await page.reload();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('QA immediate-refresh sentinel');
@@ -133,6 +134,7 @@ test('core algorithm UI — section boundaries, slot uniqueness, rotation, corre
 test('T4 — editing clears generated success notice and explains regeneration',async ({page})=>{
  await importAssessment(page,fixture());await generate(page);
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('tab',{name:'Test',exact:true}).click();
  await page.getByLabel('Title',{exact:true}).fill('Changed title');
  await page.getByRole('button',{name:'2. Versions & answer keys'}).click();
  await expect(page.getByText('No current versions')).toBeVisible();
