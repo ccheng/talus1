@@ -73,7 +73,7 @@ export function Workspace(p:Props) {
     rows[Math.max(0,Math.min(next,rows.length-1))].focus();
   }
   const editor=useRef<HTMLElement>(null);
-  const inspector=useRef<HTMLElement>(null);
+  const [expanded,setExpanded]=useState({generation:true,assessment:true,section:true,shuffle:true});
   const section=p.sections[p.index];
   const total=p.sections.reduce((n,s)=>n+slotsOf(s).length,0);
   useLayoutEffect(()=>{editor.current?.scrollTo(0,0);},[p.slot?.id,section?.id]);
@@ -87,10 +87,16 @@ export function Workspace(p:Props) {
         editor.current?.scrollIntoView({block:'start'});
     });
   }
-  function jump(id:string){
-    const target=inspector.current?.querySelector<HTMLElement>('#'+id);
-    target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'start'});
+  function disclosure(id:keyof typeof expanded,label:string,content:ReactNode){
+    const open=expanded[id];
+    return <div>
+      <button type="button" className="disclosure" aria-expanded={open} aria-controls={id}
+        title="Option-click or Alt-click to expand or collapse all sections"
+        onClick={event=>setExpanded(event.altKey
+          ? {generation:!open,assessment:!open,section:!open,shuffle:!open}
+          : {...expanded,[id]:!open})}>{label}</button>
+      <div id={id} hidden={!open}>{content}</div>
+    </div>;
   }
   return <div className="workspace">
     <PaneLinks targets={{Outline:'outline',Editor:'editor',Inspector:'inspector'}}/>
@@ -124,17 +130,11 @@ export function Workspace(p:Props) {
       }
     }}>{p.children}</main>
     <Divider right/>
-    <aside id="inspector" tabIndex={-1} className="rightbar" aria-label="Inspector" ref={inspector}>
-      <nav className="inspector-tools" aria-label="Inspector shortcuts">
-        <button aria-label="Generation settings" onClick={()=>jump('generation')}>Versions</button>
-        <button aria-label="Assessment properties" onClick={()=>jump('assessment')}>Test</button>
-        <button aria-label="Section properties" onClick={()=>jump('section')}>Section</button>
-        <button aria-label="Bulk shuffle properties" onClick={()=>jump('shuffle')}>Shuffle</button>
-      </nav>
-      <div id="generation" tabIndex={-1}>{p.question}{p.generation}</div>
-      <div id="assessment" tabIndex={-1}>{p.assessment}</div>
-      <div id="section" tabIndex={-1}>{p.section}</div>
-      <div id="shuffle" tabIndex={-1}>{p.shuffle}</div>
+    <aside id="inspector" tabIndex={-1} className="rightbar" aria-label="Inspector">
+      {disclosure('generation','Versions',<>{p.question}{p.generation}</>)}
+      {disclosure('assessment','Test',p.assessment)}
+      {disclosure('section','Section',p.section)}
+      {disclosure('shuffle','Bulk Shuffle',p.shuffle)}
     </aside>
     <footer className="workspace-status">
       <span>{p.sections.length} section{p.sections.length===1?'':'s'} · {total} question{total===1?'':'s'}</span>
