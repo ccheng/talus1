@@ -139,3 +139,51 @@
   }
   .divider:is(:hover,:focus-visible,:active) { background: var(--accent) }
 }
+
+@media screen {
+  .pane-links {
+    position: sticky; top: 0; z-index: 5; display: flex; gap: 2px;
+    padding: 3px; border-bottom: 1px solid var(--line); background: var(--chrome);
+  }
+  .pane-links button {
+    flex: 1; font-size: 12px; font-weight: 500; padding: 4px;
+    color: #1a4269; background: white; border: 1px solid #a4afba; border-radius: 3px;
+  }
+  .pane-links button:hover, .pane-links button:focus-visible { background: #dbebff }
+  .app :is(.versions,.import-workspace) :is([tabindex="-1"],button,input,textarea,select,[contenteditable]) {
+    scroll-margin-top: 46px;
+  }
+  .app [tabindex="-1"]:focus-visible { outline-offset: -2px }
+  .versions, .import-workspace { overflow-wrap: anywhere }
+  .versions-top, .versions-choice, .versions-choice label, .import-review-tools label { min-width: 0; max-width: 100% }
+  .versions-choice select { min-width: 0 }
+  .print-page { overflow-x: auto; overflow-wrap: normal }
+  .question-stem>div,.print-choice>div { min-width: 0 }
+  .import-question-toggle:focus-visible { outline-offset: -2px }
+  .app .toolbar button:focus-visible { outline-offset: -2px }
+}
+@media screen and (min-width:960px) and (min-height:520px) {
+  .workspace .pane-links { display: none }
+}
+@media screen and (max-width:959px), screen and (max-height:519px) {
+  .workspace :is([tabindex="-1"],button,input,textarea,select,[contenteditable]) { scroll-margin-top: 48px }
+  .workspace .inspector-tools { top: 40px }
+  .workspace .rightbar :is(div[tabindex="-1"],button,input,textarea,select,[contenteditable]) { scroll-margin-top: 84px }
+}
+@media screen and (max-width:680px) {
+  .versions,.import-workspace { padding: 4px }
+  .print-page { padding: 12px }
+  .export-actions button { flex: 1 1 145px }
+  .import-question-actions > *, .import-section-head > *, .import-review-tools > * { max-width: 100% }
+  .import-choice { flex-wrap: wrap }
+  .import-choice input:not([type=radio]):not([type=checkbox]) { min-width: 100px }
+  .app .toolbar button { min-width: 32px }
+}
+@media print { .pane-links { display: none } }
+@media screen and (max-width:680px) {
+  .choice .toolbar button { padding-inline: 3px; min-width: 27px }
+  .choice .toolbar { gap: 0 }
+  .choice-correct { min-width: 38px; gap: 3px }
+  .choice { gap: 3px }
+  .choice > .danger { min-width: 26px }
+}

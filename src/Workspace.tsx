@@ -1,3 +1,4 @@
+import { PaneLinks } from './PaneLinks';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { slotsOf, type Section, type Slot } from './model';
 
@@ -53,24 +54,53 @@ type Props={
 };
 
 export function Workspace(p:Props) {
+  const outline=useRef<HTMLElement>(null);
+  const editRequested=useRef(false);
+  function navigate(event:React.KeyboardEvent<HTMLElement>){
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+    const rows=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('.side-item'));
+    const index=rows.indexOf(event.target as HTMLButtonElement);
+    if(index<0)return;
+    if(event.key==='F2'&&!rows[index].classList.contains('section-row')){
+      event.preventDefault();
+      editRequested.current=true;
+      rows[index].click();
+      return;
+    }
+    const next={ArrowDown:index+1,ArrowUp:index-1,Home:0,End:rows.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();
+    rows[Math.max(0,Math.min(next,rows.length-1))].focus();
+  }
   const editor=useRef<HTMLElement>(null);
   const inspector=useRef<HTMLElement>(null);
   const section=p.sections[p.index];
   const total=p.sections.reduce((n,s)=>n+slotsOf(s).length,0);
   useLayoutEffect(()=>{editor.current?.scrollTo(0,0);},[p.slot?.id,section?.id]);
+  function selectQuestion(id:string){
+    p.select(p.index,id);
+    const focus=editRequested.current;
+    editRequested.current=false;
+    requestAnimationFrame(()=>{
+      if(focus)editor.current?.querySelector<HTMLElement>('[aria-label="Question stem"][role="textbox"]')?.focus();
+      else if(window.matchMedia('(max-width:959px), (max-height:519px)').matches)
+        editor.current?.scrollIntoView({block:'start'});
+    });
+  }
   function jump(id:string){
     const target=inspector.current?.querySelector<HTMLElement>('#'+id);
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'start'});
   }
   return <div className="workspace">
-    <aside className="sidebar" aria-label="Assessment outline">
+    <PaneLinks targets={{Outline:'outline',Editor:'editor',Inspector:'inspector'}}/>
+    <aside ref={outline} id="outline" tabIndex={-1} onKeyDown={navigate} className="sidebar" aria-label="Assessment outline">
       <div className="side-title">Assessment<button title="Add section" aria-label="Add section" onClick={p.addSection}>+</button></div>
       {p.sections.map((s,i)=>{
         const active=i===p.index, slots=slotsOf(s);
         const row=(q:Slot)=><button key={q.id} className={'side-item '+(p.slot?.id===q.id?'selected':'')}
           aria-current={p.slot?.id===q.id?'true':undefined}
-          onClick={()=>p.select(i,q.id)}>Question {slots.indexOf(q)+1} <small>{q.variants.length} alt.</small></button>;
+          title="F2 to edit · Escape from prompt to return" aria-keyshortcuts="F2" onClick={()=>selectQuestion(q.id)}>Question {slots.indexOf(q)+1} <small>{q.variants.length} alt.</small></button>;
         return <div key={s.id}>
           <button className={'side-item section-row '+(active?'selected':'')} aria-expanded={active}
             onClick={()=>p.select(i,slots[0]?.id??'')}>
@@ -86,9 +116,15 @@ export function Workspace(p:Props) {
       <button className="secondary full add-section" onClick={p.addSection}>+ Section</button>
     </aside>
     <Divider/>
-    <main className="editor-area" ref={editor}>{p.children}</main>
+    <main id="editor" tabIndex={-1} className="editor-area" ref={editor} onKeyDown={event=>{
+      if(event.key==='Escape'&&!event.nativeEvent.isComposing&&
+         (event.target as HTMLElement).matches('[role="textbox"][aria-label="Question stem"]')){
+        event.preventDefault();
+        outline.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus();
+      }
+    }}>{p.children}</main>
     <Divider right/>
-    <aside className="rightbar" aria-label="Inspector" ref={inspector}>
+    <aside id="inspector" tabIndex={-1} className="rightbar" aria-label="Inspector" ref={inspector}>
       <nav className="inspector-tools" aria-label="Inspector shortcuts">
         <button aria-label="Generation settings" onClick={()=>jump('generation')}>Versions</button>
         <button aria-label="Assessment properties" onClick={()=>jump('assessment')}>Test</button>
