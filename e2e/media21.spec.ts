@@ -73,11 +73,14 @@ test('2C.1 Word embedded PNG and multi-row table survive import, review, generat
  await expect(page.locator('.print-page tr')).toHaveCount(3);
  // A true portable backup restore is distinct from loading browser-local data.
  await page.getByRole('button',{name:'New test'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Untitled assessment');
  await page.locator('.header-actions input[type="file"]').setInputFiles({
   name:'restored-media.talus.json',mimeType:'application/json',buffer:backupBytes
  });
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Motion and Diagrams Assessment');
+ await page.locator('.question-row').first().click();
  await expect(page.locator('.rich-media-preview img')).toHaveAttribute('src',B64);
  await expect(page.locator('.rich-media-preview tr')).toHaveCount(3);
  await expect(page.getByText('Validation: Ready')).toBeVisible();
@@ -110,7 +113,7 @@ test('2C.1 unsupported external picture is explicitly flagged and blocks generat
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
  await expect(page.locator('.rightbar').getByRole('button',{name:'Generate',exact:true})).toBeDisabled();
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByText('Unresolved source-level import warnings')).toBeVisible();
 });
 

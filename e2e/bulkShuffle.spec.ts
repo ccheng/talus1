@@ -36,7 +36,9 @@ test('bulk shuffle settings apply globally or per section, preserve overrides, a
  expect(saved.sections[0].items[1].variants[0].shuffleChoices).toBe(m.sections[0].items[1].variants[0].shuffleChoices);
  expect(saved.lastGeneration).toBeUndefined();
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue(m.title);
+ await page.locator('.question-row').first().click();
  await expect(page.getByLabel('Shuffle answer choices',{exact:true})).toBeChecked();
  await importAssessment(page,saved);
  await generate(page);

@@ -4,7 +4,7 @@ import {zipSync,strToU8} from 'fflate';
 
 async function openImport(page:Page){
  await page.goto('./');
- await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Assessment',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Import assessment'}).click();
 }
 async function parsePlain(page:Page,source:string){
@@ -15,9 +15,10 @@ async function parsePlain(page:Page,source:string){
 async function accept(page:Page){
  page.on('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toBeVisible();
  await page.getByRole('tab',{name:'Versions',exact:true}).click();
+ await page.locator('.question-row').first().click();
 }
 async function backup(page:Page){
  const event=page.waitForEvent('download');
@@ -180,6 +181,7 @@ test('P2 staged import review survives navigation without changing active test',
  await parsePlain(page,'Section 1: A\n1. Write the number four.\nAnswer: 4');
  await page.getByLabel('Imported assessment title').fill('STAGED REVIEW');
  await page.getByRole('button',{name:'1. Author'}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Untitled assessment');
  await page.getByRole('button',{name:'Import existing test'}).click();
  await expect(page.getByLabel('Imported assessment title')).toHaveValue('STAGED REVIEW');
@@ -241,6 +243,7 @@ test('tablet Chromium touch emulation: source, review and accept are usable',asy
   await expect(page.getByRole('button',{name:'Accept reviewed import'})).toBeVisible();
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Accept reviewed import'}).tap();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
   await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Touch-reviewed assessment');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2)).toBe(true);
  }finally{await context.close();}

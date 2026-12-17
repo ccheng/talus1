@@ -104,6 +104,7 @@ test('3A original Word fixture: native sum and exact Lab cells and image survive
  await expect(page.getByRole('textbox',{name:'Imported assessment title'})).toHaveValue('Talus Rich Content Acceptance');
  await page.getByRole('button',{name:'Accept reviewed import'}).click();
  await page.getByRole('button',{name:/^Section 4: Lab Analysis/}).click();
+ await page.getByRole('group',{name:/^Section 4: Lab Analysis/}).locator('.question-row').first().click();
  await page.getByRole('button',{name:'+ Copy alternative',exact:true}).click();
  const stem=page.getByRole('textbox',{name:'Question stem',exact:true});
  await stem.press('Control+Home');

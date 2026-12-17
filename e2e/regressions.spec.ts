@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { unzipSync,strFromU8 } from 'fflate';
 import { fixture,generate,importAssessment,type Assessment } from './fixtures';
 
-test.beforeEach(async ({page})=>{await page.goto('./');await expect(page.getByRole('tab',{name:'Test',exact:true})).toBeVisible();});
+test.beforeEach(async ({page})=>{await page.goto('./');await expect(page.getByRole('button',{name:'Assessment',exact:true})).toBeVisible();});
 
 test('T2 — title edit survives immediate browser refresh without waiting for IndexedDB',async ({page})=>{
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await page.getByLabel('Title',{exact:true}).fill('QA immediate-refresh sentinel');
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('QA immediate-refresh sentinel');
 });
 
@@ -34,8 +35,10 @@ test('import regression — older version 1 backup replaces newer draft even wit
  older.id='old-distinct-id';older.generationSettings=undefined;
  await importAssessment(page,newer);
  await importAssessment(page,older);
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Older imported assessment');
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Older imported assessment');
  await expect(page.getByLabel('Number of versions')).toHaveValue('3');
  await expect(page.getByLabel('Reproducibility seed')).toHaveValue('talus-2026');
@@ -54,6 +57,7 @@ test('import regression — older saved-run backup restores seed, six forms, and
  await importAssessment(page,newer);
  await importAssessment(page,saved);
  await page.reload();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.getByLabel('Title',{exact:true})).toHaveValue('Saved run assessment');
  await expect(page.getByLabel('Number of versions')).toHaveValue('6');
  await expect(page.getByLabel('Reproducibility seed')).toHaveValue('saved-run-seed');
@@ -134,7 +138,7 @@ test('core algorithm UI — section boundaries, slot uniqueness, rotation, corre
 test('T4 — editing clears generated success notice and explains regeneration',async ({page})=>{
  await importAssessment(page,fixture());await generate(page);
  await page.getByRole('button',{name:'1. Author'}).click();
- await page.getByRole('tab',{name:'Test',exact:true}).click();
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await page.getByLabel('Title',{exact:true}).fill('Changed title');
  await page.getByRole('button',{name:'2. Versions & answer keys'}).click();
  await expect(page.getByText('No current versions')).toBeVisible();
@@ -180,6 +184,7 @@ test('rich text — editor and preview preserve bold, italic, list, super- and s
  m.instructions='<p><strong>Bold directions</strong> and <em>italic directions</em>: H<sub>2</sub>O and x<sup>2</sup></p><ul><li><p>First rule</p></li></ul>';
  m.sections[0].items[0].variants[0].choices[0].html='<p>H<sub>2</sub>O and x<sup>2</sup></p>';
  await importAssessment(page,m);
+ await page.getByRole('button',{name:'Assessment',exact:true}).click();
  await expect(page.locator('.test-title')).toHaveValue(m.title);
  await generate(page);
  await expect(page.locator('.print-page strong').filter({hasText:'Bold directions'})).toBeVisible();

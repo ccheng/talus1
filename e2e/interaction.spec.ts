@@ -4,7 +4,7 @@ import {fixture,importAssessment,generate} from './fixtures';
 test('outline keys move focus independently, F2 edits and Escape returns',async({page})=>{
   await page.goto('./');
   await importAssessment(page,fixture());
-  const rows=page.locator('.question-rows .side-item');
+  const rows=page.locator('.question-rows .question-row');
   await rows.first().press('ArrowDown');
   await expect(rows.nth(1)).toBeFocused();
   await expect(rows.first()).toHaveAttribute('aria-current','true');
@@ -25,6 +25,7 @@ test('outline keys move focus independently, F2 edits and Escape returns',async(
 
 test('format controls have one tab stop and announce selection',async({page})=>{
   await page.goto('./');
+ await page.locator('.question-row').first().click();
   const toolbar=page.locator('.editor-area .toolbar').first();
   await toolbar.getByText('Bold').press('ArrowRight');
   const italic=toolbar.getByText('Italic');

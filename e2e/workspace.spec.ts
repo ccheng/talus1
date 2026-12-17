@@ -6,14 +6,14 @@ test('outline follows sections and inspector tracks edits without moving the que
   await importAssessment(page,fixture('Workspace'));
   const outline = page.locator('.sidebar');
   await expect(page.locator('.workspace-status')).toContainText('3 sections · 8 questions');
-  await page.getByRole('tab',{name:'Section'}).click();
   await outline.getByRole('button',{name:/Applications/}).click();
   await expect(page.getByLabel('Section name')).toHaveValue('Applications');
-  await outline.getByRole('button',{name:/^Question 2 /}).click();
+  await outline.getByRole('group',{name:'Applications'}).getByRole('button',{name:/^Question 2 /}).click();
   await expect(page.locator('.editor-area h2').first()).toHaveText('Question 2');
+  await outline.getByRole('button',{name:/Applications/}).click();
   await page.getByLabel('Section name').fill('Renamed');
   await expect(outline.getByText('Renamed',{exact:false})).toBeVisible();
-  await expect(page.locator('.editor-area h2').first()).toBeInViewport();
+  await expect(page.getByRole('heading',{name:'Section settings'})).toBeInViewport();
   await page.getByRole('tab',{name:'Versions'}).click();
   await expect(page.getByLabel('Reproducibility seed')).toBeInViewport();
 });
@@ -48,7 +48,7 @@ test('inspector tabs isolate settings, retain edits and scroll, and keep validat
   await page.setViewportSize({width:1100,height:540});
   await page.goto('./');
   const tabs=page.getByRole('tab');
-  await expect(tabs).toHaveText(['Versions','Test','Section','Bulk Shuffle']);
+  await expect(tabs).toHaveText(['Versions','Bulk Shuffle']);
   const panel=page.getByRole('tabpanel');
   await panel.evaluate(el=>el.scrollTop=120);
   const offset=await panel.evaluate(el=>el.scrollTop);
