@@ -1,0 +1,98 @@
+/* UI.1: keep document and print metrics separate from application controls. */
+@media screen {
+  .app {
+    --line: #bec5cd;
+    --chrome: #e7eaee;
+    --ink: #202831;
+    --muted: #465564;
+    --accent: #165da9;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--chrome);
+    min-height: 100vh;
+  }
+  .print-page { font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: #17243a }
+  .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+  .app .tiptap-content:focus-visible, .app .import-question-toggle:focus-visible { outline-offset: -2px }
+  .app-header, .nav-tabs, .notice { padding: 5px 10px; gap: 6px; flex-wrap: wrap }
+  .app-header { background: #dce0e5; border-color: var(--line) }
+  .brand { font-size: 15px; gap: 6px }
+  .brand-mark { width: 24px; height: 24px; background: var(--accent); border-radius: 4px }
+  .pill { padding: 1px 6px; border: 0; border-left: 1px solid #a6afb9; border-radius: 0 }
+  .save-state, .pill, .help, .validation p, .storage-warning p, .versions-top p, .import-header p {
+    color: var(--muted); font-size: 12px; line-height: 1.4;
+  }
+  .header-actions, .panel-heading, .versions-top { flex-wrap: wrap; gap: 5px }
+  .nav-tabs { background: #f4f5f6; border-color: var(--line); padding-block: 0; gap: 0 }
+  .nav-tabs button { padding: 6px 10px; color: var(--muted); border-bottom-width: 2px; font-size: 12px }
+  .nav-tabs button.active { background: #dce9fa; border-color: var(--accent); color: #103f77 }
+  .app button { min-height: 25px; overflow-wrap: anywhere }
+  .secondary, .primary, .export-actions>button:not(.secondary), .alt-tabs>button:not(.secondary):not(.danger), .rich-node-control {
+    background: #fff; color: var(--ink); padding: 3px 9px; font-size: 12px; font-weight: 500;
+    border: 1px solid #99a2ad; border-radius: 3px;
+  }
+  .primary, .export-actions>button:not(.secondary), .side-item.selected, .toolbar button.selected {
+    background: var(--accent); color: white; border-color: #124d8c;
+  }
+  .app button:enabled:hover { filter: brightness(.94) }
+  .secondary:hover, .nav-tabs button:not(.active):hover { background: #eaf2fd }
+  .danger { padding: 3px 5px; color: #982e2e }
+  label { margin: 5px 0; font-weight: 500; color: #344251; min-width: 0 }
+  label>input, label>select, label>.rich-editor { margin-top: 3px }
+  input:not([type=checkbox]):not([type=radio]):not([type=file]), select, .import-source textarea, .import-review textarea {
+    padding: 4px 6px; border-radius: 2px; border-color: #9aa5b2; font-size: 13px; max-width: 100%;
+  }
+  .test-title { font-size: 15px!important; font-weight: 600!important }
+  .workspace { max-width: none; min-height: calc(100vh - 66px) }
+  .sidebar, .rightbar { padding: 8px; background: #edf0f3; border-color: var(--line); overflow-wrap: anywhere }
+  .side-title, .side-title:not(:first-child) { margin: 0; padding: 3px; border-color: var(--line) }
+  .side-title button { padding: 0; width: 26px; font-size: 18px }
+  .side-item { padding: 4px 6px; border-radius: 2px; gap: 4px; margin: 1px 0 }
+  .side-item small { color: inherit; font-size: 11px }
+  .editor-area { padding: 0; background: white }
+  .panel { padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line); margin: 0; border-radius: 0; box-shadow: none }
+  .panel h2, .rightbar h2 { font-size: 14px; letter-spacing: normal; margin: 0 0 4px }
+  .panel-heading h2 { margin: 0 }
+  .panel-heading, .help, .storage-warning p, .validation p, .versions-top p { margin: 4px 0 }
+  .columns, .check, .group-actions, .alt-tabs, .choice { gap: 6px }
+  .alt-tabs, .validation, .choice-list { margin-top: 8px }
+  .validation, .choice-list { padding-top: 6px }
+  .storage-warning { padding: 7px; border-radius: 2px; margin-top: 10px; background: #fff }
+  .bulk-shuffle { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,170px),1fr)); column-gap: 8px }
+  .bulk-shuffle label { align-self: end }
+  .bulk-shuffle :is(h2,p,button) { grid-column: 1/-1 }
+  .bulk-shuffle button { width: fit-content }
+  .rich-editor { border-radius: 2px; border-color: #a5aeb9 }
+  .toolbar { gap: 1px; padding: 2px; background: #eff1f4; border-color: var(--line) }
+  .toolbar button { padding: 2px 6px; min-width: 25px; border-radius: 2px; color: #32465a; font-size: 12px }
+  .tiptap-content, .rich-media-editor .tiptap-content { padding: 6px 8px; min-height: 62px; line-height: 1.45; overflow-x: auto }
+  .compact .tiptap-content { min-height: 32px; padding: 5px 7px }
+  .choice, .rich-media-editor>.rich-editor { margin: 5px 0 }
+  .choice-correct { padding-top: 5px }
+  .choice>.danger { margin-top: 2px }
+  .import-workspace, .versions { padding: 10px }
+  .import-header, .import-review-tools, .export-actions, .versions-choice, .import-two-pane { gap: 8px; margin: 0 0 8px }
+  .import-header h1, .versions-top h1 { font-size: 17px; margin: 0 }
+  .import-header p { color: var(--muted) }
+  .import-original, .import-accept { margin-top: 8px; padding-top: 8px }
+  .import-section, .import-question, .import-comparison, .import-warnings, .annotation-exchange {
+    border-radius: 2px; margin: 6px 0; padding: 6px;
+  }
+  .import-question { padding: 0 }
+  .import-question-body, .import-question-toggle, .import-choices { padding: 6px }
+  .import-accept .primary { white-space: normal }
+  .export-actions { margin-top: 8px }
+  @media (max-width: 1000px) {
+    .import-two-pane { grid-template-columns: minmax(0,1fr) }
+  }
+  @media (max-width: 680px) {
+    .header-actions { justify-content: flex-start }
+    .nav-tabs button { padding-inline: 5px }
+    .panel { padding: 6px 8px }
+    .sidebar { gap: 3px }
+    .side-item, .import-accept label, .import-accept .help { min-width: 0; max-width: 100% }
+    .import-accept { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px }
+    .app button { min-height: 32px }
+    .app input:not([type=checkbox]):not([type=radio]), .app select, .app textarea { font-size: 16px }
+  }
+}
