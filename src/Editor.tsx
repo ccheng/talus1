@@ -21,6 +21,7 @@ export function RichEditor({value,onChange,placeholder='Write here…',compact=f
  return <RichTextTiptap value={value} onChange={onChange} placeholder={placeholder} compact={compact}/>;
 }
 function RichTextTiptap({value,onChange,placeholder,compact}:{value:string;onChange:(html:string)=>void;placeholder:string;compact:boolean}){
+  const [tool,setTool]=useState(0);
   const sourceSync=useRef(false);
   const preserveNodes=useMemo(()=>Extension.create({
    name:'talusPreventAccidentalRichContentRemoval',
@@ -74,7 +75,15 @@ function RichTextTiptap({value,onChange,placeholder,compact}:{value:string;onCha
     ['x₂',()=>editor.chain().focus().toggleSubscript().run(),editor.isActive('subscript')],
   ] as const;
   return <div className={'rich-editor '+(compact?'compact':'')}>
-    <div className="toolbar" role="toolbar" aria-label="Text formatting">{commands.map(([label,action,active])=><button key={label} type="button" className={active?'selected':''} onMouseDown={e=>e.preventDefault()} onClick={action}>{label}</button>)}</div>
+    <div className="toolbar" role="toolbar" aria-label="Text formatting" onKeyDown={event=>{
+      if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+      const last=commands.length-1;
+      const next={Home:0,End:last,ArrowRight:tool===last?0:tool+1,ArrowLeft:tool===0?last:tool-1}[event.key];
+      if(next===undefined)return;
+      event.preventDefault();
+      event.currentTarget.querySelectorAll('button')[next].focus();
+    }}>{commands.map(([label,action,active],i)=><button key={label}
+      tabIndex={i===tool?0:-1} onFocus={()=>setTool(i)} aria-pressed={active} type="button" className={active?'selected':''} onMouseDown={e=>e.preventDefault()} onClick={action}>{label}</button>)}</div>
     <EditorContent editor={editor}/>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { PaneLinks } from './PaneLinks';
 import {useMemo,useRef,useState,type ChangeEvent} from 'react';
 import DOMPurify from 'dompurify';
 import * as mammoth from 'mammoth';
@@ -196,8 +197,9 @@ export function ImportWorkspace({master,active,onAccept,onClose}:{master:MasterT
  return <div className="import-workspace">
   <div className="import-header"><div><h1>Import an existing assessment</h1><p>2A: deterministic parsing · 2B: review and correct before accepting</p></div><button className="secondary" onClick={onClose}>Back to authoring</button></div>
   {message&&<div className="notice" role="status">{message}<button onClick={()=>setMessage('')} aria-label="Dismiss">×</button></div>}
+  <PaneLinks targets={{Source:'import-source',Review:'import-review'}}/>
   <div className="import-two-pane">
-   <section className="panel import-source"><h2>1. Source</h2>
+   <section id="import-source" tabIndex={-1} className="panel import-source"><h2>1. Source</h2>
     <label>Upload an assessment (.docx, .md, .txt, .html)
      <input aria-label="Upload assessment" type="file" accept=".docx,.md,.markdown,.txt,.html,.htm" onChange={e=>void readFile(e)}/></label>
     {fileName&&<p className="help">Loaded: {fileName}</p>}
@@ -222,7 +224,7 @@ export function ImportWorkspace({master,active,onAccept,onClose}:{master:MasterT
     <p className="help">Parsing is entirely in your browser. Supported Word raster images (PNG, JPEG, GIF, WebP) are embedded; tables remain structured. Limit: 1 MiB per image, 3.5 MB per assessment backup. Original content stays unchanged until acceptance.</p>
     {draft&&<div className="import-original"><h3>Original source (read-only reference)</h3>{sourcePreviewHtml&&<div className="import-source-rich" aria-label="Original rich document preview" dangerouslySetInnerHTML={{__html:sourcePreviewHtml}}/>}<details><summary>Source text</summary><pre>{draft.source}</pre></details></div>}
    </section>
-   <section className="panel import-review"><div className="panel-heading"><h2>2. Review proposed structure</h2><span>{count} questions · {warnings.length} warnings</span></div>
+   <section id="import-review" tabIndex={-1} className="panel import-review"><div className="panel-heading"><h2>2. Review proposed structure</h2><span>{count} questions · {warnings.length} warnings</span></div>
     {!draft?<div className="empty-panel"><h3>No parsed assessment yet</h3><p>Paste or upload an assessment to preview its sections and questions.</p></div>:<>
      <label>Assessment title<input aria-label="Imported assessment title" value={draft.title} onChange={e=>modify(d=>{d.title=e.target.value;})}/></label>
      <div className="import-review-tools">
